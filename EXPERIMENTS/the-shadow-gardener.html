@@ -1,0 +1,10 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Shadow Gardener</title><style>body{margin:0;background:#e8d9b9}canvas{display:block;touch-action:none}</style><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d'),plants=[];
+function resize(){c.width=innerWidth;c.height=innerHeight}resize();onresize=resize;
+c.onpointerdown=e=>{plants.push({x:e.clientX/c.width,y:e.clientY/c.height,b:performance.now(),a:Math.random()*6.28});if(plants.length>90)plants.shift()};
+for(let i=0;i<12;i++)plants.push({x:.15+Math.random()*.7,y:.3+Math.random()*.55,b:-10000,a:Math.random()*6.28});
+function draw(t){let w=c.width,h=c.height,s=Math.min(w,h),a=t/18000;g.fillStyle='#e8d9b9';g.fillRect(0,0,w,h);
+g.fillStyle='#b08e62';g.font='14px Georgia';g.textAlign='center';g.fillText('THE SHADOW GARDENER',w/2,32);g.fillText('Touch the ground. Wait for the light to turn.',w/2,54);
+for(const p of plants){let x=p.x*w,y=p.y*h,k=Math.min(1,Math.max(0,(t-p.b)/3000)),len=s*.16*k;g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#8b795e';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(len,0);for(let j=1;j<6;j++){let q=j/6;g.moveTo(len*q,0);g.quadraticCurveTo(len*q+len*.12,Math.sin(p.a+j)*len*.22,len*q+len*.2,Math.sin(p.a+j)*len*.35)}g.stroke();g.restore();g.fillStyle='#4b4939';g.beginPath();g.arc(x,y,3,0,Math.PI*2);g.fill()}
+requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script>
