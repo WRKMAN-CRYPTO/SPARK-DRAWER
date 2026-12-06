@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Room With No Furniture</title>
+<style>body{margin:0;background:#171c23;color:#c7d1d8;font:14px Georgia,serif}canvas{display:block;width:100vw;height:100dvh;touch-action:none}p{position:fixed;bottom:12px;left:18px;pointer-events:none;margin:0;opacity:.75}</style>
+<canvas aria-label="An invisible room revealed by moving ripples"></canvas><p>the room with no furniture · tap to knock · double tap to rearrange</p>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+let w,h,objects=[],waves=[],marks=[],last=0;
+function room(){objects=Array.from({length:7},()=>({x:.12+Math.random()*.76,y:.12+Math.random()*.68,r:.025+Math.random()*.075}));waves=[];marks=[]}
+function resize(){w=c.clientWidth;h=c.clientHeight;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);waves=[];marks=[]}
+room();resize();addEventListener('resize',resize);
+function knock(x,y){waves.push({x,y,r:0,seen:new Set()});if(waves.length>30)waves.shift()}
+c.addEventListener('pointerdown',e=>{const now=performance.now();if(now-last<280){room();last=0}else{knock(e.offsetX,e.offsetY);last=now}});
+let prev=performance.now(),idle=0;
+function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;idle+=dt;if(idle>4){idle=0;knock(w*(.2+Math.random()*.6),h*(.2+Math.random()*.5))}
+g.fillStyle='#171c23';g.fillRect(0,0,w,h);
+const s=Math.min(w,h);
+for(const a of waves){const old=a.r;a.r+=s*.32*dt;g.strokeStyle='rgba(125,180,194,'+Math.max(0,.22*(1-a.r/Math.hypot(w,h)))+')';g.beginPath();g.arc(a.x,a.y,a.r,0,Math.PI*2);g.stroke();
+for(let j=0;j<objects.length;j++){const o=objects[j],x=o.x*w,y=o.y*h,r=o.r*s;for(let k=0;k<64;k++){const key=j*64+k;if(a.seen.has(key))continue;const t=k*Math.PI/32,px=x+r*Math.cos(t),py=y+r*Math.sin(t),d=Math.hypot(px-a.x,py-a.y);if(d>=old&&d<a.r){a.seen.add(key);marks.push({x:px,y:py,life:1})}}}}
+waves=waves.filter(a=>a.r<Math.hypot(w,h));for(const m of marks){m.life-=dt*.38;if(m.life<=0)continue;g.fillStyle='rgba(246,201,130,'+m.life*.85+')';g.beginPath();g.arc(m.x,m.y,1.6,0,Math.PI*2);g.fill()}marks=marks.filter(m=>m.life>0);requestAnimationFrame(frame)}
+knock(w*.5,h*.5);requestAnimationFrame(frame);
+</script></html>
